@@ -44,8 +44,10 @@ public class Receptionist extends User {
         }
     }
     
-    //the following methods manage check ins and check outs
-    
+    //views all check ins in chronological order
+    public void viewCheckIns(){
+        
+    }
     
     
     @Override
