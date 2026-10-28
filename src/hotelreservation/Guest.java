@@ -10,11 +10,6 @@ public class Guest extends User{
         super(username, password);
     }
     
-    //search all rooms
-    public void seachRooms(){
-        
-    }
-    
     //creates a reservation object. uses the viewAvailableRooms method in the super class to allow the guest to pick their desired room
     public void requestReservation(int choice, LocalDate checkIn, LocalDate checkOut){
         int counter = 1;
