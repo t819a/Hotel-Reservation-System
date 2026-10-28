@@ -21,7 +21,9 @@ public class Guest extends User{
             counter++;
         }
     }
-    
+    public void x(){
+        
+    }
     //the following 3 methods are used to 1) create a list of a guest's pending reservations, 2) print the list in numbered format, 3) let the guest pick a number from the list to cancel the reservation and mark the room as available.
     public List<Reservation> getPendingReservation(){
         return HotelReservation.listWithCondition(
