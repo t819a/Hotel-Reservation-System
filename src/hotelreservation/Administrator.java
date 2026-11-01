@@ -1,34 +1,44 @@
-
 package hotelreservation;
 
 import java.util.Scanner;
 
 public class Administrator extends User implements Reportable {
-    
+
     public Administrator(String username, String password) {
         super(username, password);
     }
-    
-    public void viewUsers(){
+
+    public void viewUsers() {
         HotelReservation.printNumbered(HotelReservation.userList);
     }
-    
-    public void viewUserDetails(int choice){
+
+    public void viewUserDetails(int choice) {
         User u = HotelReservation.userList.get(choice - 1);
         System.out.println(u.getClass().getSimpleName() + " | Username: " + u.getUsername() + " | Password: " + u.getPassword());
     }
-    
-    public void removeUser(int choice){
+
+    public void removeUser(int choice) {
         HotelReservation.userList.remove(choice - 1);
     }
-    
+
+    //add room records & nightly rates
+    public void addRoom(int choice, double nightlyRate) {
+
+    }
+
+    //update nightly rates
+    public void updateRoomRate(int choice, double newRate) {
+
+    }
+
     @Override
     public String toString() {
         return super.toString();
     }
-    
+
     @Override
-    public void showMenu(){
+    public void showMenu() {
+
         Scanner scanner = new Scanner(System.in);
         boolean loggedIn = true;
 
@@ -38,12 +48,14 @@ public class Administrator extends User implements Reportable {
             System.out.println("2. View User Details");
             System.out.println("3. Generate Reservation Report");
             System.out.println("4. Remove User");
-            System.out.println("5. View Available Rooms ");
-            System.out.println("6. Logout");
-            System.out.print("Choose an option: ");
+            System.out.println("5. View Available Rooms");
+            System.out.println("6. Add New Room");
+            System.out.println("7. Update Room Nightly Rate");
+            System.out.println("8. Logout");
+            System.out.print("Choose an option (1-8): ");
 
             try {
-                int choice = Integer.parseInt(scanner.nextLine());
+                int choice = Integer.parseInt(scanner.nextLine().trim());
 
                 switch (choice) {
                     case 1:
@@ -52,8 +64,9 @@ public class Administrator extends User implements Reportable {
                     case 2:
                         while (true) {
                             try {
+                                viewUsers();
                                 System.out.print("Enter user number: ");
-                                int userChoice = Integer.parseInt(scanner.nextLine());
+                                int userChoice = Integer.parseInt(scanner.nextLine().trim());
                                 viewUserDetails(userChoice);
                                 break;
                             } catch (IndexOutOfBoundsException e) {
@@ -68,10 +81,10 @@ public class Administrator extends User implements Reportable {
                         System.out.println("\n--- Reservation Report ---");
                         System.out.println(report);
                         break;
-
                     case 4:
                         while (true) {
                             try {
+                                viewUsers();
                                 System.out.print("Enter user number to remove: ");
                                 int removeChoice = Integer.parseInt(scanner.nextLine().trim());
                                 removeUser(removeChoice);
@@ -88,10 +101,46 @@ public class Administrator extends User implements Reportable {
                         viewAvailableRooms();
                         break;
                     case 6:
+                        while (true) {
+                            try {
+                                System.out.print("Enter room number: ");
+                                int rNum = Integer.parseInt(scanner.nextLine().trim());
+                                System.out.print("Enter nightly rate: ");
+                                double rate = Double.parseDouble(scanner.nextLine().trim());
+
+                                addRoom(rNum, rate);
+                                System.out.println("Room added successfully.");
+                                break;
+                            } catch (NumberFormatException e) {
+                                System.out.println("Invalid input! Please enter valid numbers for room and rate.");
+                            }
+                        }
+                        break;
+                    case 7:
+                        while (true) {
+                            try {
+                                HotelReservation.printNumbered(HotelReservation.roomList);
+                                System.out.print("Enter room number from the list to update its rate: ");
+                                int roomChoice = Integer.parseInt(scanner.nextLine().trim());
+                                System.out.print("Enter new nightly rate: ");
+                                double newRate = Double.parseDouble(scanner.nextLine().trim());
+
+                                updateRoomRate(roomChoice, newRate);
+                                System.out.println("Room rate updated successfully.");
+                                break;
+                            } catch (IndexOutOfBoundsException e) {
+                                System.out.println("Error! Room does not exist. Please enter a valid number.");
+                            } catch (NumberFormatException e) {
+                                System.out.println("Invalid input! Please enter valid numbers.");
+                            }
+                        }
+                        break;
+                    case 8:
                         loggedIn = false;
+                        System.out.println("Logged out successfully.");
                         break;
                     default:
-                        System.out.println("Invalid option. Choose between 1 and 6.");
+                        System.out.println("Invalid option. Choose between 1 and 8.");
                 }
             } catch (NumberFormatException e) {
                 System.out.println("Invalid input! Please enter a valid number.");
@@ -100,10 +149,10 @@ public class Administrator extends User implements Reportable {
             }
         }
     }
-    
+
     @Override
-    public String generateReservationReport(){
+    public String generateReservationReport() {
         return "";
     }
-    
+
 }
