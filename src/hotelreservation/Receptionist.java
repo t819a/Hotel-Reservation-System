@@ -2,6 +2,7 @@
 package hotelreservation;
 
 import java.util.List;
+import java.util.Scanner;
 
 public class Receptionist extends User {
     
@@ -44,11 +45,15 @@ public class Receptionist extends User {
         }
     }
     
-    //views all check ins in chronological order
-    public void viewCheckIns(){
+    //managing check-in 
+    public void checkInGuest(int choice){
         
     }
     
+    //managing check-out and freeing up the room to make it available
+    public void checkOutGuest(int choice){
+        
+    }
     
     @Override
     public String toString() {
@@ -57,7 +62,95 @@ public class Receptionist extends User {
     
     @Override
     public void showMenu(){
-        
+     
+
+    Scanner scanner = new Scanner(System.in);
+    boolean loggedIn = true;
+
+    while (loggedIn) {
+        System.out.println("\n----- Receptionist Menu -----");
+        System.out.println("1. View Requested Reservations");
+        System.out.println("2. Confirm Reservation");
+        System.out.println("3. Reject Reservation");
+        System.out.println("4. Manage Check-in");
+        System.out.println("5. Manage Check-out");
+        System.out.println("6. View Available Rooms");
+        System.out.println("7. Logout");
+        System.out.print("Choose an option (1-7): ");
+
+        try {
+            int choice = Integer.parseInt(scanner.nextLine().trim());
+
+            switch (choice) {
+                case 1:
+                    viewRequestedReservations();
+                    break;
+                case 2:
+                    while (true) {
+                        try {
+                            System.out.print("Enter reservation choice to confirm: ");
+                            int confChoice = Integer.parseInt(scanner.nextLine().trim());
+                            confirmReservation(confChoice);
+                            System.out.println("Reservation confirmed successfully.");
+                            break;
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid input! Please enter a valid number.");
+                        }
+                    }
+                    break;
+                case 3:
+                    while (true) {
+                        try {
+                            System.out.print("Enter reservation choice to reject: ");
+                            int rejChoice = Integer.parseInt(scanner.nextLine().trim());
+                            rejectReservation(rejChoice);
+                            System.out.println("Reservation rejected.");
+                            break;
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid input! Please enter a valid number.");
+                        }
+                    }
+                    break;
+                case 4:
+                    while (true) {
+                        try {
+                            System.out.print("Enter choice to Check-in guest: ");
+                            int inChoice = Integer.parseInt(scanner.nextLine().trim());
+                            checkInGuest(inChoice);
+                            break;
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid input! Please enter a valid number.");
+                        }
+                    }
+                    break;
+                case 5:
+                    while (true) {
+                        try {
+                            System.out.print("Enter choice to Check-out guest: ");
+                            int outChoice = Integer.parseInt(scanner.nextLine().trim());
+                            checkOutGuest(outChoice);
+                            break;
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid input! Please enter a valid number.");
+                        }
+                    }
+                    break;
+                case 6:
+                    viewAvailableRooms();
+                    break;
+                case 7:
+                    loggedIn = false;
+                    System.out.println("Logged out successfully.");
+                    break;
+                default:
+                    System.out.println("Invalid option. Choose between 1 and 7.");
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid input! Please enter a valid number.");
+        } catch (Exception e) {
+            System.out.println("Error! " + e.getMessage());
+        }
+    }
+}
     }
     
-}
