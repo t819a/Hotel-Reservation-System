@@ -87,11 +87,11 @@ public class Guest extends User {
                 int choice = Integer.parseInt(scanner.nextLine().trim());
 
                 switch (choice) {
-                    case 1: // عرض الغرف المتاحة
-                        viewAvailableRooms(); // تأكدي أن اسم الميثود لديك بنفس هذا الاسم أو عدليه حسب كودك
+                    case 1: 
+                        viewAvailableRooms(); 
                         break;
 
-                    case 2: // البحث عن غرفة برقمها
+                    case 2: 
                         while (true) {
                             try {
                                 System.out.print("Enter room number to search: ");
@@ -110,7 +110,7 @@ public class Guest extends User {
                         }
                         break;
 
-                    case 3: // طلب حجز
+                    case 3: 
                         int roomChoice = -1;
                         while (roomChoice == -1) {
                             try {
@@ -145,11 +145,11 @@ public class Guest extends User {
                         System.out.println("Reservation requested successfully.");
                         break;
 
-                    case 4: // عرض الحجوزات المعلقة
+                    case 4: 
                         viewPendingReservations();
                         break;
 
-                    case 5: // إلغاء حجز معلق
+                    case 5:
                         while (true) {
                             try {
                                 System.out.print("Enter reservation choice to cancel: ");
@@ -162,11 +162,11 @@ public class Guest extends User {
                         }
                         break;
 
-                    case 6: // عرض السجل
+                    case 6: 
                         viewHistory();
                         break;
 
-                    case 7: // تسجيل الخروج
+                    case 7: 
                         loggedIn = false;
                         System.out.println("Logged out successfully.");
                         break;
