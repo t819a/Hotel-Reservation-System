@@ -22,13 +22,22 @@ public class Administrator extends User implements Reportable {
     }
 
     //add room records & nightly rates
-    public void addRoom(int choice, double nightlyRate) {
-
+    public void addRoom(int roomNumber, double nightlyRate) {
+        Room room = new Room(roomNumber, nightlyRate);
     }
-
+    
+    public void viewRooms(){
+        HotelReservation.printNumbered(HotelReservation.roomList);
+    }
+    
+    //update nightly rates
+    public void updateRoomNumber(int choice, int roomNumber) {
+        HotelReservation.roomList.get(choice - 1).setRoomNumber(roomNumber);
+    }
+    
     //update nightly rates
     public void updateRoomRate(int choice, double newRate) {
-
+        HotelReservation.roomList.get(choice - 1).setNightlyRate(newRate);
     }
 
     @Override

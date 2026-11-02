@@ -7,7 +7,7 @@ import java.time.temporal.ChronoUnit;
 public class Reservation {
     
     //enum created to indicate the status of a reservation
-    public enum Status {REQUESTED, CONFIRMED, COMPLETED, CANCELLED}; 
+    public enum Status {REQUESTED, CONFIRMED, CHECKED_IN, COMPLETED, CANCELLED}; 
     
     private Guest guest;
     private Room room;

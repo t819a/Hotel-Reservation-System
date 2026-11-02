@@ -12,7 +12,7 @@ public class HotelReservation {
     public static ArrayList<Room> roomList = new ArrayList<>();
     public static ArrayList<Reservation> reservationList = new ArrayList<>();
     
-    //returns a modified list with a certain condition. when specifying a concition, i used lambda notation (element -> condition).
+    //returns a modified list with a certain condition. when specifying a condition, i used lambda notation (element -> condition).
     public static <E> List<E> listWithCondition(List<E> list, Predicate<E> condition) {
         List<E> result = new ArrayList<>();
         for (E e : list){

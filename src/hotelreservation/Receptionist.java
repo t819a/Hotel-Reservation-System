@@ -3,6 +3,7 @@ package hotelreservation;
 
 import java.util.List;
 import java.util.Scanner;
+import java.time.LocalDate;
 
 public class Receptionist extends User {
     
@@ -45,14 +46,35 @@ public class Receptionist extends User {
         }
     }
     
+    public List<Reservation> getConfirmedReservations(){
+        return HotelReservation.listWithCondition(HotelReservation.reservationList, r -> r.getStatus() == Reservation.Status.CONFIRMED);
+    }
+    
+    public List<Reservation> getCheckedInReservations(){
+        return HotelReservation.listWithCondition(HotelReservation.reservationList, r -> r.getStatus() == Reservation.Status.CHECKED_IN);
+    }
+    
+    public void viewConfirmedReservations(){
+        HotelReservation.printNumbered(getConfirmedReservations());
+    }
+    
+    public void viewCheckedInReservations(){
+        HotelReservation.printNumbered(getCheckedInReservations());
+    }
+    
     //managing check-in 
     public void checkInGuest(int choice){
-        
+        Reservation r = getConfirmedReservations().get(choice - 1);
+        r.setCheckOut(LocalDate.now());
+        r.setStatus(Reservation.Status.CHECKED_IN);
     }
     
     //managing check-out and freeing up the room to make it available
     public void checkOutGuest(int choice){
-        
+        Reservation r = getCheckedInReservations().get(choice - 1);
+        r.setCheckOut(LocalDate.now());
+        r.getRoom().setAvailable(true);
+        r.setStatus(Reservation.Status.COMPLETED);
     }
     
     @Override
