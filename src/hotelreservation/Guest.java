@@ -58,7 +58,7 @@ public class Guest extends User {
 
     //allows a guest to view all their reservations
     public void viewHistory() {
-        HotelReservation.print(HotelReservation.listWithCondition(HotelReservation.reservationList, r -> r.getGuest().equals(this)));
+        HotelReservation.print(HotelReservation.listWithCondition(HotelReservation.reservationList, r -> r.getGuest().getUsername().equals(this.getUsername())));
     }
 
     @Override

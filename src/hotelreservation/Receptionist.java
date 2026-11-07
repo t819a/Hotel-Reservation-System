@@ -2,7 +2,6 @@ package hotelreservation;
 
 import java.util.List;
 import java.util.Scanner;
-import java.time.LocalDate;
 
 public class Receptionist extends User {
 
