@@ -23,20 +23,15 @@ public class Guest extends User {
 
     //creates a reservation object. uses the viewAvailableRooms method in the super class to allow the guest to pick their desired room
     public void requestReservation(int choice, LocalDate checkIn, LocalDate checkOut) {
-        int counter = 1;
-        for (Room r : super.getAvailableRooms()) {
-            if (counter == choice) {
-                Reservation reservation = new Reservation(this, r, checkIn, checkOut);
-                break;
-            }
-            counter++;
-        }
+        Room r = super.getAvailableRooms().get(choice - 1);
+        new Reservation(this, r, checkIn, checkOut);
+        r.setAvailable(false);
     }
 
     //the following 3 methods are used to 1) create a list of a guest's pending reservations, 2) print the list in numbered format, 3) let the guest pick a number from the list to cancel the reservation and mark the room as available.
     public List<Reservation> getPendingReservation() {
         return HotelReservation.listWithCondition(
-                HotelReservation.reservationList, r -> r.getGuest().equals(this)
+                HotelReservation.reservationList, r -> r.getGuest().getUsername().equals(this.getUsername())
                 && (r.getStatus() == Reservation.Status.REQUESTED || r.getStatus() == Reservation.Status.CONFIRMED));
     }
 
@@ -48,10 +43,8 @@ public class Guest extends User {
         int counter = 1;
         for (Reservation r : this.getPendingReservation()) {
             if (counter == choice) {
+                r.getRoom().setAvailable(true);
                 r.setStatus(Reservation.Status.CANCELLED);
-                if (r.getStatus() == Reservation.Status.CONFIRMED) {
-                    r.getRoom().setAvailable(true);
-                }
                 break;
             }
             counter++;

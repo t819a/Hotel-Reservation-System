@@ -25,7 +25,6 @@ public class Receptionist extends User {
         for (Reservation r : this.getRequestedReservations()) {
             if (counter == choice) {
                 r.setStatus(Reservation.Status.CONFIRMED);
-                r.getRoom().setAvailable(false);
                 break;
             }
             counter++;
@@ -36,10 +35,8 @@ public class Receptionist extends User {
         int counter = 1;
         for (Reservation r : this.getRequestedReservations()) {
             if (counter == choice) {
+                r.getRoom().setAvailable(true);
                 r.setStatus(Reservation.Status.CANCELLED);
-                if (r.getStatus() == Reservation.Status.CONFIRMED) {
-                    r.getRoom().setAvailable(true);
-                }
                 break;
             }
             counter++;
@@ -65,14 +62,12 @@ public class Receptionist extends User {
     //managing check-in 
     public void checkInGuest(int choice) {
         Reservation r = getConfirmedReservations().get(choice - 1);
-        r.setCheckOut(LocalDate.now());
         r.setStatus(Reservation.Status.CHECKED_IN);
     }
 
     //managing check-out and freeing up the room to make it available
     public void checkOutGuest(int choice) {
         Reservation r = getCheckedInReservations().get(choice - 1);
-        r.setCheckOut(LocalDate.now());
         r.getRoom().setAvailable(true);
         r.setStatus(Reservation.Status.COMPLETED);
     }

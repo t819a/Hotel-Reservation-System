@@ -17,13 +17,26 @@ public class Administrator extends User implements Reportable {
         System.out.println(u.getClass().getSimpleName() + " | Username: " + u.getUsername() + " | Password: " + u.getPassword());
     }
 
+    //when the user to be removed is a guest, any rooms reserved to them are freed
     public void removeUser(int choice) {
+        User u = HotelReservation.userList.get(choice - 1);
+        if(u instanceof Guest){
+            for(Reservation r : HotelReservation.reservationList) {
+                if (r.getGuest().getUsername().equals(u.getUsername())
+                        && (r.getStatus() == Reservation.Status.REQUESTED
+                        || r.getStatus() == Reservation.Status.CONFIRMED
+                        || r.getStatus() == Reservation.Status.CHECKED_IN)) {
+                    r.getRoom().setAvailable(true);
+                }
+            }
+            HotelReservation.reservationList.removeIf(r -> r.getGuest().getUsername().equals(u.getUsername()));
+        }
         HotelReservation.userList.remove(choice - 1);
     }
 
     //add room records & nightly rates
     public void addRoom(int roomNumber, double nightlyRate) {
-        Room room = new Room(roomNumber, nightlyRate);
+        new Room(roomNumber, nightlyRate);
     }
 
     public void viewRooms() {
