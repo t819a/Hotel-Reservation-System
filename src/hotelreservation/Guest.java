@@ -87,11 +87,11 @@ public class Guest extends User {
                 int choice = Integer.parseInt(scanner.nextLine().trim());
 
                 switch (choice) {
-                    case 1: 
-                        viewAvailableRooms(); 
+                    case 1:
+                        viewAvailableRooms();
                         break;
 
-                    case 2: 
+                    case 2:
                         while (true) {
                             try {
                                 System.out.print("Enter room number to search: ");
@@ -110,63 +110,70 @@ public class Guest extends User {
                         }
                         break;
 
-                    case 3: 
-                        int roomChoice = -1;
-                        while (roomChoice == -1) {
-                            try {
-                                System.out.print("Enter Room Number to book: ");
-                                roomChoice = Integer.parseInt(scanner.nextLine().trim());
-                            } catch (NumberFormatException e) {
-                                System.out.println("Invalid input! Please enter a valid room number.");
-                            }
-                        }
-
-                        LocalDate checkIn = null;
-                        while (checkIn == null) {
-                            try {
-                                System.out.print("Enter Check-in (YYYY-MM-DD): ");
-                                checkIn = LocalDate.parse(scanner.nextLine().trim());
-                            } catch (DateTimeParseException e) {
-                                System.out.println("Invalid date format! Please use YYYY-MM-DD.");
-                            }
-                        }
-
-                        LocalDate checkOut = null;
-                        while (checkOut == null) {
-                            try {
-                                System.out.print("Enter Check-out (YYYY-MM-DD): ");
-                                checkOut = LocalDate.parse(scanner.nextLine().trim());
-                            } catch (DateTimeParseException e) {
-                                System.out.println("Invalid date format! Please use YYYY-MM-DD.");
-                            }
-                        }
-
-                        requestReservation(roomChoice, checkIn, checkOut);
-                        System.out.println("Reservation requested successfully.");
-                        break;
-
-                    case 4: 
-                        viewPendingReservations();
-                        break;
-
-                    case 5:
+                    case 3:
                         while (true) {
                             try {
-                                System.out.print("Enter reservation choice to cancel: ");
-                                int resChoice = Integer.parseInt(scanner.nextLine().trim());
-                                cancelPendingReservation(resChoice);
+                                viewAvailableRooms();
+                                System.out.print("Enter room choice from the list to book: ");
+                                int roomChoice = Integer.parseInt(scanner.nextLine().trim());
+
+                                LocalDate checkIn = null;
+                                while (checkIn == null) {
+                                    try {
+                                        System.out.print("Enter Check-in (YYYY-MM-DD): ");
+                                        checkIn = LocalDate.parse(scanner.nextLine().trim());
+                                    } catch (DateTimeParseException e) {
+                                        System.out.println("Invalid date format! Please use YYYY-MM-DD.");
+                                    }
+                                }
+
+                                LocalDate checkOut = null;
+                                while (checkOut == null) {
+                                    try {
+                                        System.out.print("Enter Check-out (YYYY-MM-DD): ");
+                                        checkOut = LocalDate.parse(scanner.nextLine().trim());
+                                    } catch (DateTimeParseException e) {
+                                        System.out.println("Invalid date format! Please use YYYY-MM-DD.");
+                                    }
+                                }
+
+                                requestReservation(roomChoice, checkIn, checkOut);
+                                System.out.println("Reservation requested successfully.");
                                 break;
+                            } catch (IndexOutOfBoundsException e) {
+                                System.out.println("Error! Invalid room choice. Please try again.");
                             } catch (NumberFormatException e) {
                                 System.out.println("Invalid input! Please enter a valid number.");
                             }
                         }
                         break;
 
-                    case 6: 
+                    case 4:
+                        viewPendingReservations();
+                        break;
+
+                    case 5:
+                        while (true) {
+                            try {
+                                viewPendingReservations();
+                                System.out.print("Enter reservation choice to cancel: ");
+                                int resChoice = Integer.parseInt(scanner.nextLine().trim());
+                                cancelPendingReservation(resChoice);
+                                System.out.println("Reservation cancelled successfully.");
+                                break;
+                            } catch (IndexOutOfBoundsException e) {
+                                System.out.println("Error! Invalid reservation choice. Please try again.");
+                            } catch (NumberFormatException e) {
+                                System.out.println("Invalid input! Please enter a valid number.");
+                            }
+                        }
+                        break;
+
+                    case 6:
                         viewHistory();
                         break;
 
-                    case 7: 
+                    case 7:
                         loggedIn = false;
                         System.out.println("Logged out successfully.");
                         break;
@@ -182,5 +189,3 @@ public class Guest extends User {
         }
     }
 }
-
-
