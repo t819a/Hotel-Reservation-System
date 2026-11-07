@@ -25,16 +25,16 @@ public class Administrator extends User implements Reportable {
     public void addRoom(int roomNumber, double nightlyRate) {
         Room room = new Room(roomNumber, nightlyRate);
     }
-    
-    public void viewRooms(){
+
+    public void viewRooms() {
         HotelReservation.printNumbered(HotelReservation.roomList);
     }
-    
-    //update nightly rates
+
+    //update room number
     public void updateRoomNumber(int choice, int roomNumber) {
         HotelReservation.roomList.get(choice - 1).setRoomNumber(roomNumber);
     }
-    
+
     //update nightly rates
     public void updateRoomRate(int choice, double newRate) {
         HotelReservation.roomList.get(choice - 1).setNightlyRate(newRate);
@@ -60,8 +60,9 @@ public class Administrator extends User implements Reportable {
             System.out.println("5. View Available Rooms");
             System.out.println("6. Add New Room");
             System.out.println("7. Update Room Nightly Rate");
-            System.out.println("8. Logout");
-            System.out.print("Choose an option (1-8): ");
+            System.out.println("8. Update Room Number");
+            System.out.println("9. Logout");
+            System.out.print("Choose an option (1-9): ");
 
             try {
                 int choice = Integer.parseInt(scanner.nextLine().trim());
@@ -128,8 +129,8 @@ public class Administrator extends User implements Reportable {
                     case 7:
                         while (true) {
                             try {
-                                HotelReservation.printNumbered(HotelReservation.roomList);
-                                System.out.print("Enter room number from the list to update its rate: ");
+                                viewRooms();
+                                System.out.print("Enter room choice from the list to update its rate: ");
                                 int roomChoice = Integer.parseInt(scanner.nextLine().trim());
                                 System.out.print("Enter new nightly rate: ");
                                 double newRate = Double.parseDouble(scanner.nextLine().trim());
@@ -145,11 +146,30 @@ public class Administrator extends User implements Reportable {
                         }
                         break;
                     case 8:
+                        while (true) {
+                            try {
+                                viewRooms();
+                                System.out.print("Enter room choice from the list to update its number: ");
+                                int roomChoice = Integer.parseInt(scanner.nextLine().trim());
+                                System.out.print("Enter new room number: ");
+                                int newRNum = Integer.parseInt(scanner.nextLine().trim());
+
+                                updateRoomNumber(roomChoice, newRNum);
+                                System.out.println("Room number updated successfully.");
+                                break;
+                            } catch (IndexOutOfBoundsException e) {
+                                System.out.println("Error! Room does not exist. Please enter a valid number.");
+                            } catch (NumberFormatException e) {
+                                System.out.println("Invalid input! Please enter valid numbers.");
+                            }
+                        }
+                        break;
+                    case 9:
                         loggedIn = false;
                         System.out.println("Logged out successfully.");
                         break;
                     default:
-                        System.out.println("Invalid option. Choose between 1 and 8.");
+                        System.out.println("Invalid option. Choose between 1 and 9.");
                 }
             } catch (NumberFormatException e) {
                 System.out.println("Invalid input! Please enter a valid number.");
