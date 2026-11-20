@@ -24,8 +24,9 @@ public class HotelReservation {
             System.out.println("1. Login as Guest");
             System.out.println("2. Login as Receptionist");
             System.out.println("3. Login as Administrator");
-            System.out.println("4. Exit Application");
-            System.out.print("Choose an option (1-4): ");
+            System.out.println("4. Register as Guest");
+            System.out.println("5. Exit Application");
+            System.out.print("Choose an option (1-5): ");
 
             try {
                 int choice = Integer.parseInt(scanner.nextLine().trim());
@@ -53,12 +54,29 @@ public class HotelReservation {
                         break;
 
                     case 4:
+                        // Self-registration is for guests only. Receptionists and administrators are created by an admin.
+                        System.out.print("Choose a username: ");
+                        String newUser = scanner.nextLine().trim();
+                        System.out.print("Choose a password: ");
+                        String newPass = scanner.nextLine().trim();
+
+                        if (newUser.isEmpty() || newPass.isEmpty()) {
+                            System.out.println("Username and password cannot be empty.");
+                        } else if (data.findUser(newUser) != null) {
+                            System.out.println("Username already exists.");
+                        } else {
+                            data.addUser(new Guest(newUser, newPass));
+                            System.out.println("Registered successfully. You can now log in as Guest.");
+                        }
+                        break;
+
+                    case 5:
                         System.out.println("\nThank you for choosing our hotel. We hope to see you again soon!");
                         exitApp = true;
                         break;
 
                     default:
-                        System.out.println("Invalid choice! Please enter a number between 1 and 4.");
+                        System.out.println("Invalid choice! Please enter a number between 1 and 5.");
                 }
             } catch (NumberFormatException e) {
                 System.out.println("Invalid input! Please enter a valid number.");

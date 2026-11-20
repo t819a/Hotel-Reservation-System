@@ -155,15 +155,13 @@ public class Administrator extends User implements Reportable {
                                 System.out.println("Password cannot be empty. Please try again.");
                                 continue;
                             }
-                            System.out.println("User type: 1. Guest  2. Receptionist  3. Administrator");
-                            System.out.print("Choose type (1-3): ");
+                            System.out.println("User type: 1. Receptionist  2. Administrator");
+                            System.out.print("Choose type (1-2): ");
                             String type = scanner.nextLine().trim();
                             User newU;
                             if (type.equals("1")) {
-                                newU = new Guest(newUser, newPass);
-                            } else if (type.equals("2")) {
                                 newU = new Receptionist(newUser, newPass);
-                            } else if (type.equals("3")) {
+                            } else if (type.equals("2")) {
                                 newU = new Administrator(newUser, newPass);
                             } else {
                                 System.out.println("Invalid user type. Please try again.");
