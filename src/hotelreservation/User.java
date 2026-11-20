@@ -1,7 +1,6 @@
 
 package hotelreservation;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public abstract class User {
@@ -12,7 +11,6 @@ public abstract class User {
     public User(String username, String password) {
         this.username = username;
         this.password = password;
-        HotelReservation.userList.add(this); //this automatically adds any instance of this class to the userList
     }
 
     public String getUsername() {
@@ -31,13 +29,17 @@ public abstract class User {
         this.password = password;
     }
     
-    public List<Room> getAvailableRooms(){
-        return HotelReservation.listWithCondition(HotelReservation.roomList, room -> room.isAvailable());
+    public boolean checkPassword(String attempt) {
+        return password.equals(attempt);
+    }
+    
+    public List<Room> getAvailableRooms(HotelData data) {
+        return data.getAvailableRooms();
     }
     
     //all children must be able to view available rooms.
-    public void viewAvailableRooms(){
-        HotelReservation.printNumbered(this.getAvailableRooms());
+    public void viewAvailableRooms(HotelData data) {
+        HotelData.printNumbered(getAvailableRooms(data));
     }
 
     @Override
@@ -45,7 +47,10 @@ public abstract class User {
         return username;
     }
     
+    //all children return their role name.
+    public abstract String getRole();
+    
     //all children must create their own menu.
-    public abstract void showMenu();
+    public abstract void showMenu(HotelData data);
     
 }

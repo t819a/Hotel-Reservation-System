@@ -12,57 +12,52 @@ public class Guest extends User {
     }
 
     //the guest can search for a room using the room number. if the room does not exist, returns null
-    public Room searchRoom(int roomNumber) {
-        for (Room r : HotelReservation.roomList) {
-            if (roomNumber == r.getRoomNumber()) {
-                return r;
-            }
-        }
-        return null;
+    public Room searchRoom(HotelData data, int roomNumber) {
+        return data.findRoom(roomNumber);
     }
 
-    //creates a reservation object. uses the viewAvailableRooms method in the super class to allow the guest to pick their desired room
-    public void requestReservation(int choice, LocalDate checkIn, LocalDate checkOut) {
-        Room r = super.getAvailableRooms().get(choice - 1);
-        new Reservation(this, r, checkIn, checkOut);
-        r.setAvailable(false);
+    public Reservation requestReservation(HotelData data, int choice, LocalDate checkIn, LocalDate checkOut) {
+        Room room = HotelData.pick(getAvailableRooms(data), choice);
+        if (room == null || !Reservation.areDatesValid(checkIn, checkOut) || checkIn.isBefore(LocalDate.now()))
+            return null;
+        Reservation r = new Reservation(data.generateReservationNumber(), this, room, checkIn, checkOut);
+        data.addReservation(r);
+        return r;
     }
 
-    //the following 3 methods are used to 1) create a list of a guest's pending reservations, 2) print the list in numbered format, 3) let the guest pick a number from the list to cancel the reservation and mark the room as available.
-    public List<Reservation> getPendingReservation() {
-        return HotelReservation.listWithCondition(
-                HotelReservation.reservationList, r -> r.getGuest().getUsername().equals(this.getUsername())
-                && (r.getStatus() == Reservation.Status.REQUESTED || r.getStatus() == Reservation.Status.CONFIRMED));
+    //pending = requested but not yet confirmed
+    public List<Reservation> getPendingReservation(HotelData data) {
+        return HotelData.listWithCondition(data.getReservationsOf(this), r -> r.getStatus() == Reservation.Status.REQUESTED);
     }
-
-    public void viewPendingReservations() {
-        HotelReservation.printNumbered(this.getPendingReservation());
+ 
+    public void viewPendingReservations(HotelData data) {
+        HotelData.printNumbered(getPendingReservation(data));
     }
-
-    public void cancelPendingReservation(int choice) {
-        int counter = 1;
-        for (Reservation r : this.getPendingReservation()) {
-            if (counter == choice) {
-                r.getRoom().setAvailable(true);
-                r.setStatus(Reservation.Status.CANCELLED);
-                break;
-            }
-            counter++;
-        }
+ 
+    //cancels the n-th pending reservation. returns it, or null if the number is not valid
+    public Reservation cancelPendingReservation(HotelData data, int choice) {
+        Reservation r = HotelData.pick(getPendingReservation(data), choice);
+        if (r != null)
+            r.setStatus(Reservation.Status.CANCELLED);
+        return r;
     }
-
-    @Override
-    public String toString() {
-        return super.toString();
-    }
-
+ 
     //allows a guest to view all their reservations
-    public void viewHistory() {
-        HotelReservation.print(HotelReservation.listWithCondition(HotelReservation.reservationList, r -> r.getGuest().getUsername().equals(this.getUsername())));
+    public List<Reservation> getHistory(HotelData data) {
+        return data.getReservationsOf(this);
+    }
+ 
+    public void viewHistory(HotelData data) {
+        HotelData.printNumbered(getHistory(data));
+    }
+    
+    @Override
+    public String getRole() {
+        return "GUEST";
     }
 
     @Override
-    public void showMenu() {
+    public void showMenu(HotelData data) {
         Scanner scanner = new Scanner(System.in);
         boolean loggedIn = true;
         while (loggedIn) {
@@ -81,7 +76,7 @@ public class Guest extends User {
 
                 switch (choice) {
                     case 1:
-                        viewAvailableRooms();
+                        viewAvailableRooms(data);
                         break;
 
                     case 2:
@@ -89,7 +84,7 @@ public class Guest extends User {
                             try {
                                 System.out.print("Enter room number to search: ");
                                 int searchRoomNum = Integer.parseInt(scanner.nextLine().trim());
-                                Room foundRoom = searchRoom(searchRoomNum);
+                                Room foundRoom = searchRoom(data, searchRoomNum);
 
                                 if (foundRoom != null) {
                                     System.out.println("Room Found: " + foundRoom.toString());
@@ -106,7 +101,7 @@ public class Guest extends User {
                     case 3:
                         while (true) {
                             try {
-                                viewAvailableRooms();
+                                viewAvailableRooms(data);
                                 System.out.print("Enter room choice from the list to book: ");
                                 int roomChoice = Integer.parseInt(scanner.nextLine().trim());
 
@@ -130,7 +125,7 @@ public class Guest extends User {
                                     }
                                 }
 
-                                requestReservation(roomChoice, checkIn, checkOut);
+                                requestReservation(data, roomChoice, checkIn, checkOut);
                                 System.out.println("Reservation requested successfully.");
                                 break;
                             } catch (IndexOutOfBoundsException e) {
@@ -142,16 +137,16 @@ public class Guest extends User {
                         break;
 
                     case 4:
-                        viewPendingReservations();
+                        viewPendingReservations(data);
                         break;
 
                     case 5:
                         while (true) {
                             try {
-                                viewPendingReservations();
+                                viewPendingReservations(data);
                                 System.out.print("Enter reservation choice to cancel: ");
                                 int resChoice = Integer.parseInt(scanner.nextLine().trim());
-                                cancelPendingReservation(resChoice);
+                                cancelPendingReservation(data, resChoice);
                                 System.out.println("Reservation cancelled successfully.");
                                 break;
                             } catch (IndexOutOfBoundsException e) {
@@ -163,7 +158,7 @@ public class Guest extends User {
                         break;
 
                     case 6:
-                        viewHistory();
+                        viewHistory(data);
                         break;
 
                     case 7:

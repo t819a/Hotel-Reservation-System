@@ -7,11 +7,10 @@ public class Room {
     private boolean available;
     private double nightlyRate;
 
-    public Room(int RoomNumber, double nightlyRate) {
-        this.roomNumber = RoomNumber;
+    public Room(int roomNumber, double nightlyRate) {
+        this.roomNumber = roomNumber;
         this.nightlyRate = nightlyRate;
         this.available = true;
-        HotelReservation.roomList.add(this);
     }
 
     public int getRoomNumber() {

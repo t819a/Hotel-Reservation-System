@@ -9,75 +9,77 @@ public class Receptionist extends User {
         super(username, password);
     }
 
-    //the following four methods 1) create a list of all requested reservations, 2) prints the list in numbered form, 3) allows the receptionist to confirm a reservation of their choice and mark the room an unavailable, and 4) vice verse
-    public List<Reservation> getRequestedReservations() {
-        return HotelReservation.listWithCondition(
-                HotelReservation.reservationList, r -> r.getStatus() == Reservation.Status.REQUESTED);
+    public List<Reservation> getRequestedReservations(HotelData data) {
+        return data.getReservationsByStatus(Reservation.Status.REQUESTED);
+    }
+ 
+    public List<Reservation> getConfirmedReservations(HotelData data) {
+        return data.getReservationsByStatus(Reservation.Status.CONFIRMED);
+    }
+ 
+    public List<Reservation> getCheckedInReservations(HotelData data) {
+        return data.getReservationsByStatus(Reservation.Status.CHECKED_IN);
+    }
+ 
+    public void viewRequestedReservations(HotelData data) {
+        HotelData.printNumbered(getRequestedReservations(data));
+    }
+ 
+    public void viewConfirmedReservations(HotelData data) {
+        HotelData.printNumbered(getConfirmedReservations(data));
+    }
+ 
+    public void viewCheckedInReservations(HotelData data) {
+        HotelData.printNumbered(getCheckedInReservations(data));
     }
 
-    public void viewRequestedReservations() {
-        HotelReservation.printNumbered(this.getRequestedReservations());
+    //the methods below return the changed reservation (its room is r.getRoom()) so the database can be updated,
+    //or null if nothing was changed (invalid number, or the room is already taken).
+ 
+    //confirms the n-th requested reservation and marks its room unavailable.
+    //a room can have only one active confirmed reservation.
+    public Reservation confirmReservation(HotelData data, int choice) {
+        Reservation r = HotelData.pick(getRequestedReservations(data), choice);
+        if (r == null || !r.getRoom().isAvailable())
+            return null;
+        r.setStatus(Reservation.Status.CONFIRMED);
+        r.getRoom().setAvailable(false);
+        return r;
     }
-
-    public void confirmReservation(int choice) {
-        int counter = 1;
-        for (Reservation r : this.getRequestedReservations()) {
-            if (counter == choice) {
-                r.setStatus(Reservation.Status.CONFIRMED);
-                break;
-            }
-            counter++;
+ 
+    //a requested reservation never held the room, so rejecting only changes the status
+    public Reservation rejectReservation(HotelData data, int choice) {
+        Reservation r = HotelData.pick(getRequestedReservations(data), choice);
+        if (r != null)
+            r.setStatus(Reservation.Status.CANCELLED);
+        return r;
+    }
+ 
+    //managing check-in (the room stays unavailable)
+    public Reservation checkInGuest(HotelData data, int choice) {
+        Reservation r = HotelData.pick(getConfirmedReservations(data), choice);
+        if (r != null)
+            r.setStatus(Reservation.Status.CHECKED_IN);
+        return r;
+    }
+ 
+    //managing check-out: completes the reservation and frees the room
+    public Reservation checkOutGuest(HotelData data, int choice) {
+        Reservation r = HotelData.pick(getCheckedInReservations(data), choice);
+        if (r != null) {
+            r.setStatus(Reservation.Status.COMPLETED);
+            r.getRoom().setAvailable(true);
         }
+        return r;
     }
-
-    public void rejectReservation(int choice) {
-        int counter = 1;
-        for (Reservation r : this.getRequestedReservations()) {
-            if (counter == choice) {
-                r.getRoom().setAvailable(true);
-                r.setStatus(Reservation.Status.CANCELLED);
-                break;
-            }
-            counter++;
-        }
-    }
-
-    public List<Reservation> getConfirmedReservations() {
-        return HotelReservation.listWithCondition(HotelReservation.reservationList, r -> r.getStatus() == Reservation.Status.CONFIRMED);
-    }
-
-    public List<Reservation> getCheckedInReservations() {
-        return HotelReservation.listWithCondition(HotelReservation.reservationList, r -> r.getStatus() == Reservation.Status.CHECKED_IN);
-    }
-
-    public void viewConfirmedReservations() {
-        HotelReservation.printNumbered(getConfirmedReservations());
-    }
-
-    public void viewCheckedInReservations() {
-        HotelReservation.printNumbered(getCheckedInReservations());
-    }
-
-    //managing check-in 
-    public void checkInGuest(int choice) {
-        Reservation r = getConfirmedReservations().get(choice - 1);
-        r.setStatus(Reservation.Status.CHECKED_IN);
-    }
-
-    //managing check-out and freeing up the room to make it available
-    public void checkOutGuest(int choice) {
-        Reservation r = getCheckedInReservations().get(choice - 1);
-        r.getRoom().setAvailable(true);
-        r.setStatus(Reservation.Status.COMPLETED);
+    
+    @Override
+    public String getRole() {
+        return "RECEPTIONIST";
     }
 
     @Override
-    public String toString() {
-        return super.toString();
-    }
-
-    @Override
-    public void showMenu() {
+    public void showMenu(HotelData data) {
         Scanner scanner = new Scanner(System.in);
         boolean loggedIn = true;
 
@@ -97,15 +99,15 @@ public class Receptionist extends User {
 
                 switch (choice) {
                     case 1:
-                        viewRequestedReservations();
+                        viewRequestedReservations(data);
                         break;
                     case 2:
                         while (true) {
                             try {
-                                viewRequestedReservations();
+                                viewRequestedReservations(data);
                                 System.out.print("Enter reservation choice to confirm: ");
                                 int confChoice = Integer.parseInt(scanner.nextLine().trim());
-                                confirmReservation(confChoice);
+                                confirmReservation(data, confChoice);
                                 System.out.println("Reservation confirmed successfully.");
                                 break;
                             } catch (IndexOutOfBoundsException e) {
@@ -118,10 +120,10 @@ public class Receptionist extends User {
                     case 3:
                         while (true) {
                             try {
-                                viewRequestedReservations();
+                                viewRequestedReservations(data);
                                 System.out.print("Enter reservation choice to reject: ");
                                 int rejChoice = Integer.parseInt(scanner.nextLine().trim());
-                                rejectReservation(rejChoice);
+                                rejectReservation(data, rejChoice);
                                 System.out.println("Reservation rejected.");
                                 break;
                             } catch (IndexOutOfBoundsException e) {
@@ -134,10 +136,10 @@ public class Receptionist extends User {
                     case 4:
                         while (true) {
                             try {
-                                viewConfirmedReservations();
+                                viewConfirmedReservations(data);
                                 System.out.print("Enter choice to Check-in guest: ");
                                 int inChoice = Integer.parseInt(scanner.nextLine().trim());
-                                checkInGuest(inChoice);
+                                checkInGuest(data, inChoice);
                                 System.out.println("Guest checked-in successfully.");
                                 break;
                             } catch (IndexOutOfBoundsException e) {
@@ -150,10 +152,10 @@ public class Receptionist extends User {
                     case 5:
                         while (true) {
                             try {
-                                viewCheckedInReservations();
+                                viewCheckedInReservations(data);
                                 System.out.print("Enter choice to Check-out guest: ");
                                 int outChoice = Integer.parseInt(scanner.nextLine().trim());
-                                checkOutGuest(outChoice);
+                                checkOutGuest(data, outChoice);
                                 System.out.println("Guest checked-out successfully.");
                                 break;
                             } catch (IndexOutOfBoundsException e) {
@@ -164,7 +166,7 @@ public class Receptionist extends User {
                         }
                         break;
                     case 6:
-                        viewAvailableRooms();
+                        viewAvailableRooms(data);
                         break;
                     case 7:
                         loggedIn = false;

@@ -7,59 +7,76 @@ public class Administrator extends User implements Reportable {
     public Administrator(String username, String password) {
         super(username, password);
     }
-
-    public void viewUsers() {
-        HotelReservation.printNumbered(HotelReservation.userList);
+ 
+    public void viewUsers(HotelData data) {
+        HotelData.printNumbered(data.getUsers());
     }
-
-    public void viewUserDetails(int choice) {
-        User u = HotelReservation.userList.get(choice - 1);
-        System.out.println(u.getClass().getSimpleName() + " | Username: " + u.getUsername() + " | Password: " + u.getPassword());
+ 
+    //details of the n-th user. returns null if the number is not valid
+    public String getUserDetails(HotelData data, int choice) {
+        User u = HotelData.pick(data.getUsers(), choice);
+        if (u == null)
+            return null;
+        return u.getRole() + " | Username: " + u.getUsername();
     }
-
-    //when the user to be removed is a guest, any rooms reserved to them are freed
-    public void removeUser(int choice) {
-        User u = HotelReservation.userList.get(choice - 1);
-        if(u instanceof Guest){
-            for(Reservation r : HotelReservation.reservationList) {
-                if (r.getGuest().getUsername().equals(u.getUsername())
-                        && (r.getStatus() == Reservation.Status.REQUESTED
-                        || r.getStatus() == Reservation.Status.CONFIRMED
-                        || r.getStatus() == Reservation.Status.CHECKED_IN)) {
-                    r.getRoom().setAvailable(true);
-                }
-            }
-            HotelReservation.reservationList.removeIf(r -> r.getGuest().getUsername().equals(u.getUsername()));
-        }
-        HotelReservation.userList.remove(choice - 1);
+ 
+    //adds the user. usernames must be unique. returns the user, or null if it was not added
+    public User addUser(HotelData data, User user) {
+        if (user == null || data.findUser(user.getUsername()) != null)
+            return null;
+        data.addUser(user);
+        return user;
     }
-
-    //add room records & nightly rates
-    public void addRoom(int roomNumber, double nightlyRate) {
-        new Room(roomNumber, nightlyRate);
+ 
+    //removes the n-th user. returns the removed user, or null if not removed (invalid number / own account)
+    public User removeUser(HotelData data, int choice) {
+        User u = HotelData.pick(data.getUsers(), choice);
+        if (u == null || u.getUsername().equals(this.getUsername()))
+            return null;
+        data.removeUser(u);
+        return u;
     }
-
-    public void viewRooms() {
-        HotelReservation.printNumbered(HotelReservation.roomList);
+ 
+    //add room records & nightly rates. room numbers must be unique. returns the room, or null if not added
+    public Room addRoom(HotelData data, int roomNumber, double nightlyRate) {
+        if (roomNumber <= 0 || nightlyRate <= 0 || data.findRoom(roomNumber) != null)
+            return null;
+        Room room = new Room(roomNumber, nightlyRate);
+        data.addRoom(room);
+        return room;
     }
-
-    //update room number
-    public void updateRoomNumber(int choice, int roomNumber) {
-        HotelReservation.roomList.get(choice - 1).setRoomNumber(roomNumber);
+ 
+    public void viewRooms(HotelData data) {
+        HotelData.printNumbered(data.getRooms());
     }
-
-    //update nightly rates
-    public void updateRoomRate(int choice, double newRate) {
-        HotelReservation.roomList.get(choice - 1).setNightlyRate(newRate);
+ 
+    //update room number. returns the room, or null if not updated
+    public Room updateRoomNumber(HotelData data, int choice, int roomNumber) {
+        Room room = HotelData.pick(data.getRooms(), choice);
+        Room existing = data.findRoom(roomNumber);
+        if (room == null || roomNumber <= 0 || (existing != null && existing != room))
+            return null;
+        room.setRoomNumber(roomNumber);
+        return room;
+    }
+ 
+    //update nightly rates. returns the room, or null if not updated
+    public Room updateRoomRate(HotelData data, int choice, double newRate) {
+        Room room = HotelData.pick(data.getRooms(), choice);
+        if (room == null || newRate <= 0)
+            return null;
+        room.setNightlyRate(newRate);
+        return room;
+    }
+ 
+    
+    @Override
+    public String getRole() {
+        return "ADMINISTRATOR";
     }
 
     @Override
-    public String toString() {
-        return super.toString();
-    }
-
-    @Override
-    public void showMenu() {
+    public void showMenu(HotelData data) {
 
         Scanner scanner = new Scanner(System.in);
         boolean loggedIn = true;
@@ -82,15 +99,15 @@ public class Administrator extends User implements Reportable {
 
                 switch (choice) {
                     case 1:
-                        viewUsers();
+                        viewUsers(data);
                         break;
                     case 2:
                         while (true) {
                             try {
-                                viewUsers();
+                                viewUsers(data);
                                 System.out.print("Enter user number: ");
                                 int userChoice = Integer.parseInt(scanner.nextLine().trim());
-                                viewUserDetails(userChoice);
+                                System.out.println(getUserDetails(data, userChoice));
                                 break;
                             } catch (IndexOutOfBoundsException e) {
                                 System.out.println("Error! This user does not exist. Please enter a valid number.");
@@ -100,17 +117,17 @@ public class Administrator extends User implements Reportable {
                         }
                         break;
                     case 3:
-                        String report = generateReservationReport();
+                        String report = generateReservationReport(data);
                         System.out.println("\n--- Reservation Report ---");
                         System.out.println(report);
                         break;
                     case 4:
                         while (true) {
                             try {
-                                viewUsers();
+                                viewUsers(data);
                                 System.out.print("Enter user number to remove: ");
                                 int removeChoice = Integer.parseInt(scanner.nextLine().trim());
-                                removeUser(removeChoice);
+                                removeUser(data, removeChoice);
                                 System.out.println("User removed successfully.");
                                 break;
                             } catch (IndexOutOfBoundsException e) {
@@ -121,7 +138,7 @@ public class Administrator extends User implements Reportable {
                         }
                         break;
                     case 5:
-                        viewAvailableRooms();
+                        viewAvailableRooms(data);
                         break;
                     case 6:
                         while (true) {
@@ -131,7 +148,7 @@ public class Administrator extends User implements Reportable {
                                 System.out.print("Enter nightly rate: ");
                                 double rate = Double.parseDouble(scanner.nextLine().trim());
 
-                                addRoom(rNum, rate);
+                                addRoom(data, rNum, rate);
                                 System.out.println("Room added successfully.");
                                 break;
                             } catch (NumberFormatException e) {
@@ -142,13 +159,13 @@ public class Administrator extends User implements Reportable {
                     case 7:
                         while (true) {
                             try {
-                                viewRooms();
+                                viewRooms(data);
                                 System.out.print("Enter room choice from the list to update its rate: ");
                                 int roomChoice = Integer.parseInt(scanner.nextLine().trim());
                                 System.out.print("Enter new nightly rate: ");
                                 double newRate = Double.parseDouble(scanner.nextLine().trim());
 
-                                updateRoomRate(roomChoice, newRate);
+                                updateRoomRate(data, roomChoice, newRate);
                                 System.out.println("Room rate updated successfully.");
                                 break;
                             } catch (IndexOutOfBoundsException e) {
@@ -161,13 +178,13 @@ public class Administrator extends User implements Reportable {
                     case 8:
                         while (true) {
                             try {
-                                viewRooms();
+                                viewRooms(data);
                                 System.out.print("Enter room choice from the list to update its number: ");
                                 int roomChoice = Integer.parseInt(scanner.nextLine().trim());
                                 System.out.print("Enter new room number: ");
                                 int newRNum = Integer.parseInt(scanner.nextLine().trim());
 
-                                updateRoomNumber(roomChoice, newRNum);
+                                updateRoomNumber(data, roomChoice, newRNum);
                                 System.out.println("Room number updated successfully.");
                                 break;
                             } catch (IndexOutOfBoundsException e) {
@@ -193,7 +210,7 @@ public class Administrator extends User implements Reportable {
     }
 
     @Override
-    public String generateReservationReport() {
+    public String generateReservationReport(HotelData data) {
         return "";
     }
 
