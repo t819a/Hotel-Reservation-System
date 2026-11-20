@@ -1,4 +1,3 @@
-
 package hotelreservation;
 
 import java.util.*;
@@ -6,10 +5,14 @@ import java.util.*;
 public class HotelReservation {
 
     public static void main(String[] args) {
-        
+
         Scanner scanner = new Scanner(System.in);
         boolean exitApp = false;
         HotelData data = new HotelData();
+
+        // TEMPORARY admin for testing. Remove when the database owner adds the default admin.
+        data.addUser(new Administrator("admin", "admin123"));
+
         System.out.println("====================================================");
         System.out.println("       Welcome to the Hotel Reservation System      ");
         System.out.println("====================================================");
@@ -29,33 +32,24 @@ public class HotelReservation {
 
                 switch (choice) {
                     case 1:
-                        System.out.print("Enter Guest Username: ");
-                        String guestUser = scanner.nextLine().trim();
-                        System.out.print("Enter Password: ");
-                        String guestPass = scanner.nextLine().trim();
-
-                        Guest guest = new Guest(guestUser, guestPass);
-                        guest.showMenu(data);
-                        break;
-
                     case 2:
-                        System.out.print("Enter Receptionist Username: ");
-                        String recUser = scanner.nextLine().trim();
-                        System.out.print("Enter Password: ");
-                        String recPass = scanner.nextLine().trim();
-
-                        Receptionist receptionist = new Receptionist(recUser, recPass);
-                        receptionist.showMenu(data);
-                        break;
-
                     case 3:
-                        System.out.print("Enter Administrator Username: ");
-                        String adminUser = scanner.nextLine().trim();
+                        String roleName = choice == 1 ? "Guest" : choice == 2 ? "Receptionist" : "Administrator";
+                        System.out.print("Enter " + roleName + " Username: ");
+                        String username = scanner.nextLine().trim();
                         System.out.print("Enter Password: ");
-                        String adminPass = scanner.nextLine().trim();
+                        String password = scanner.nextLine().trim();
 
-                        Administrator admin = new Administrator(adminUser, adminPass);
-                        admin.showMenu(data);
+                        User u = data.authenticate(username, password);
+                        boolean roleMatches = (choice == 1 && u instanceof Guest)
+                                || (choice == 2 && u instanceof Receptionist)
+                                || (choice == 3 && u instanceof Administrator);
+
+                        if (u == null || !roleMatches) {
+                            System.out.println("Invalid credentials.");
+                        } else {
+                            u.showMenu(data, scanner);
+                        }
                         break;
 
                     case 4:
@@ -74,6 +68,4 @@ public class HotelReservation {
         }
         scanner.close();
     }
-    }
-    
-
+}

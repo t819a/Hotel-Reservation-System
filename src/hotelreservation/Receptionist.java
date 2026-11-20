@@ -12,57 +12,59 @@ public class Receptionist extends User {
     public List<Reservation> getRequestedReservations(HotelData data) {
         return data.getReservationsByStatus(Reservation.Status.REQUESTED);
     }
- 
+
     public List<Reservation> getConfirmedReservations(HotelData data) {
         return data.getReservationsByStatus(Reservation.Status.CONFIRMED);
     }
- 
+
     public List<Reservation> getCheckedInReservations(HotelData data) {
         return data.getReservationsByStatus(Reservation.Status.CHECKED_IN);
     }
- 
+
     public void viewRequestedReservations(HotelData data) {
-        HotelData.printNumbered(getRequestedReservations(data));
+        HotelData.printNumbered(getRequestedReservations(data), "No requested reservations found.");
     }
- 
+
     public void viewConfirmedReservations(HotelData data) {
-        HotelData.printNumbered(getConfirmedReservations(data));
+        HotelData.printNumbered(getConfirmedReservations(data), "No confirmed reservations found.");
     }
- 
+
     public void viewCheckedInReservations(HotelData data) {
-        HotelData.printNumbered(getCheckedInReservations(data));
+        HotelData.printNumbered(getCheckedInReservations(data), "No checked-in reservations found.");
     }
 
     //the methods below return the changed reservation (its room is r.getRoom()) so the database can be updated,
     //or null if nothing was changed (invalid number, or the room is already taken).
- 
     //confirms the n-th requested reservation and marks its room unavailable.
     //a room can have only one active confirmed reservation.
     public Reservation confirmReservation(HotelData data, int choice) {
         Reservation r = HotelData.pick(getRequestedReservations(data), choice);
-        if (r == null || !r.getRoom().isAvailable())
+        if (r == null || !r.getRoom().isAvailable()) {
             return null;
+        }
         r.setStatus(Reservation.Status.CONFIRMED);
         r.getRoom().setAvailable(false);
         return r;
     }
- 
+
     //a requested reservation never held the room, so rejecting only changes the status
     public Reservation rejectReservation(HotelData data, int choice) {
         Reservation r = HotelData.pick(getRequestedReservations(data), choice);
-        if (r != null)
+        if (r != null) {
             r.setStatus(Reservation.Status.CANCELLED);
+        }
         return r;
     }
- 
+
     //managing check-in (the room stays unavailable)
     public Reservation checkInGuest(HotelData data, int choice) {
         Reservation r = HotelData.pick(getConfirmedReservations(data), choice);
-        if (r != null)
+        if (r != null) {
             r.setStatus(Reservation.Status.CHECKED_IN);
+        }
         return r;
     }
- 
+
     //managing check-out: completes the reservation and frees the room
     public Reservation checkOutGuest(HotelData data, int choice) {
         Reservation r = HotelData.pick(getCheckedInReservations(data), choice);
@@ -72,15 +74,14 @@ public class Receptionist extends User {
         }
         return r;
     }
-    
+
     @Override
     public String getRole() {
         return "RECEPTIONIST";
     }
 
     @Override
-    public void showMenu(HotelData data) {
-        Scanner scanner = new Scanner(System.in);
+    public void showMenu(HotelData data, Scanner scanner) {
         boolean loggedIn = true;
 
         while (loggedIn) {
@@ -105,13 +106,22 @@ public class Receptionist extends User {
                         while (true) {
                             try {
                                 viewRequestedReservations(data);
-                                System.out.print("Enter reservation choice to confirm: ");
+                                System.out.print("Enter reservation choice to confirm (0. Back): ");
                                 int confChoice = Integer.parseInt(scanner.nextLine().trim());
-                                confirmReservation(data, confChoice);
+                                if (confChoice == 0) {
+                                    break;
+                                }
+                                Reservation r = confirmReservation(data, confChoice);
+                                if (r == null) {
+                                    if (HotelData.pick(getRequestedReservations(data), confChoice) == null) {
+                                        System.out.println("Invalid reservation number. Please try again.");
+                                    } else {
+                                        System.out.println("This room is already booked by another reservation. Please try again.");
+                                    }
+                                    continue;
+                                }
                                 System.out.println("Reservation confirmed successfully.");
                                 break;
-                            } catch (IndexOutOfBoundsException e) {
-                                System.out.println("Error! Invalid reservation number. Please try again.");
                             } catch (NumberFormatException e) {
                                 System.out.println("Invalid input! Please enter a valid number.");
                             }
@@ -121,13 +131,18 @@ public class Receptionist extends User {
                         while (true) {
                             try {
                                 viewRequestedReservations(data);
-                                System.out.print("Enter reservation choice to reject: ");
+                                System.out.print("Enter reservation choice to reject (0. Back): ");
                                 int rejChoice = Integer.parseInt(scanner.nextLine().trim());
-                                rejectReservation(data, rejChoice);
+                                if (rejChoice == 0) {
+                                    break;
+                                }
+                                Reservation r = rejectReservation(data, rejChoice);
+                                if (r == null) {
+                                    System.out.println("Invalid choice. Please try again.");
+                                    continue;
+                                }
                                 System.out.println("Reservation rejected.");
                                 break;
-                            } catch (IndexOutOfBoundsException e) {
-                                System.out.println("Error! Invalid reservation number. Please try again.");
                             } catch (NumberFormatException e) {
                                 System.out.println("Invalid input! Please enter a valid number.");
                             }
@@ -137,13 +152,18 @@ public class Receptionist extends User {
                         while (true) {
                             try {
                                 viewConfirmedReservations(data);
-                                System.out.print("Enter choice to Check-in guest: ");
+                                System.out.print("Enter choice to Check-in guest (0. Back): ");
                                 int inChoice = Integer.parseInt(scanner.nextLine().trim());
-                                checkInGuest(data, inChoice);
+                                if (inChoice == 0) {
+                                    break;
+                                }
+                                Reservation r = checkInGuest(data, inChoice);
+                                if (r == null) {
+                                    System.out.println("Invalid choice. Please try again.");
+                                    continue;
+                                }
                                 System.out.println("Guest checked-in successfully.");
                                 break;
-                            } catch (IndexOutOfBoundsException e) {
-                                System.out.println("Error! Invalid choice. Please try again.");
                             } catch (NumberFormatException e) {
                                 System.out.println("Invalid input! Please enter a valid number.");
                             }
@@ -153,13 +173,18 @@ public class Receptionist extends User {
                         while (true) {
                             try {
                                 viewCheckedInReservations(data);
-                                System.out.print("Enter choice to Check-out guest: ");
+                                System.out.print("Enter choice to Check-out guest (0. Back): ");
                                 int outChoice = Integer.parseInt(scanner.nextLine().trim());
-                                checkOutGuest(data, outChoice);
+                                if (outChoice == 0) {
+                                    break;
+                                }
+                                Reservation r = checkOutGuest(data, outChoice);
+                                if (r == null) {
+                                    System.out.println("Invalid choice. Please try again.");
+                                    continue;
+                                }
                                 System.out.println("Guest checked-out successfully.");
                                 break;
-                            } catch (IndexOutOfBoundsException e) {
-                                System.out.println("Error! Invalid choice. Please try again.");
                             } catch (NumberFormatException e) {
                                 System.out.println("Invalid input! Please enter a valid number.");
                             }

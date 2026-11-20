@@ -18,8 +18,9 @@ public class Guest extends User {
 
     public Reservation requestReservation(HotelData data, int choice, LocalDate checkIn, LocalDate checkOut) {
         Room room = HotelData.pick(getAvailableRooms(data), choice);
-        if (room == null || !Reservation.areDatesValid(checkIn, checkOut) || checkIn.isBefore(LocalDate.now()))
+        if (room == null || !Reservation.areDatesValid(checkIn, checkOut) || checkIn.isBefore(LocalDate.now())) {
             return null;
+        }
         Reservation r = new Reservation(data.generateReservationNumber(), this, room, checkIn, checkOut);
         data.addReservation(r);
         return r;
@@ -29,36 +30,36 @@ public class Guest extends User {
     public List<Reservation> getPendingReservation(HotelData data) {
         return HotelData.listWithCondition(data.getReservationsOf(this), r -> r.getStatus() == Reservation.Status.REQUESTED);
     }
- 
+
     public void viewPendingReservations(HotelData data) {
-        HotelData.printNumbered(getPendingReservation(data));
+        HotelData.printNumbered(getPendingReservation(data), "No pending reservations found.");
     }
- 
+
     //cancels the n-th pending reservation. returns it, or null if the number is not valid
     public Reservation cancelPendingReservation(HotelData data, int choice) {
         Reservation r = HotelData.pick(getPendingReservation(data), choice);
-        if (r != null)
+        if (r != null) {
             r.setStatus(Reservation.Status.CANCELLED);
+        }
         return r;
     }
- 
+
     //allows a guest to view all their reservations
     public List<Reservation> getHistory(HotelData data) {
         return data.getReservationsOf(this);
     }
- 
+
     public void viewHistory(HotelData data) {
-        HotelData.printNumbered(getHistory(data));
+        HotelData.printNumbered(getHistory(data), "No reservations found.");
     }
-    
+
     @Override
     public String getRole() {
         return "GUEST";
     }
 
     @Override
-    public void showMenu(HotelData data) {
-        Scanner scanner = new Scanner(System.in);
+    public void showMenu(HotelData data, Scanner scanner) {
         boolean loggedIn = true;
         while (loggedIn) {
             System.out.println("\n--- Guest Menu ---");
@@ -82,8 +83,11 @@ public class Guest extends User {
                     case 2:
                         while (true) {
                             try {
-                                System.out.print("Enter room number to search: ");
+                                System.out.print("Enter room number to search (0. Back): ");
                                 int searchRoomNum = Integer.parseInt(scanner.nextLine().trim());
+                                if (searchRoomNum == 0) {
+                                    break;
+                                }
                                 Room foundRoom = searchRoom(data, searchRoomNum);
 
                                 if (foundRoom != null) {
@@ -102,8 +106,11 @@ public class Guest extends User {
                         while (true) {
                             try {
                                 viewAvailableRooms(data);
-                                System.out.print("Enter room choice from the list to book: ");
+                                System.out.print("Enter room choice from the list to book (0. Back): ");
                                 int roomChoice = Integer.parseInt(scanner.nextLine().trim());
+                                if (roomChoice == 0) {
+                                    break;
+                                }
 
                                 LocalDate checkIn = null;
                                 while (checkIn == null) {
@@ -125,11 +132,19 @@ public class Guest extends User {
                                     }
                                 }
 
-                                requestReservation(data, roomChoice, checkIn, checkOut);
+                                Reservation r = requestReservation(data, roomChoice, checkIn, checkOut);
+                                if (r == null) {
+                                    if (HotelData.pick(getAvailableRooms(data), roomChoice) == null) {
+                                        System.out.println("Invalid room choice. Please try again.");
+                                    } else if (!Reservation.areDatesValid(checkIn, checkOut)) {
+                                        System.out.println("Check-out must be after check-in. Please try again.");
+                                    } else {
+                                        System.out.println("Check-in date cannot be in the past. Please try again.");
+                                    }
+                                    continue;
+                                }
                                 System.out.println("Reservation requested successfully.");
                                 break;
-                            } catch (IndexOutOfBoundsException e) {
-                                System.out.println("Error! Invalid room choice. Please try again.");
                             } catch (NumberFormatException e) {
                                 System.out.println("Invalid input! Please enter a valid number.");
                             }
@@ -144,13 +159,18 @@ public class Guest extends User {
                         while (true) {
                             try {
                                 viewPendingReservations(data);
-                                System.out.print("Enter reservation choice to cancel: ");
+                                System.out.print("Enter reservation choice to cancel (0. Back): ");
                                 int resChoice = Integer.parseInt(scanner.nextLine().trim());
-                                cancelPendingReservation(data, resChoice);
+                                if (resChoice == 0) {
+                                    break;
+                                }
+                                Reservation r = cancelPendingReservation(data, resChoice);
+                                if (r == null) {
+                                    System.out.println("Invalid choice. Please try again.");
+                                    continue;
+                                }
                                 System.out.println("Reservation cancelled successfully.");
                                 break;
-                            } catch (IndexOutOfBoundsException e) {
-                                System.out.println("Error! Invalid reservation choice. Please try again.");
                             } catch (NumberFormatException e) {
                                 System.out.println("Invalid input! Please enter a valid number.");
                             }

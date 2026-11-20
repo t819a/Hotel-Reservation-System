@@ -28,6 +28,15 @@ public class HotelData {
 
     //prints a numbered list, so the user only needs to input a number.
     public static <E> void printNumbered(List<E> list) {
+        printNumbered(list, "No items found.");
+    }
+
+    //same, but prints the given message when the list is empty.
+    public static <E> void printNumbered(List<E> list, String emptyMessage) {
+        if (list.isEmpty()) {
+            System.out.println(emptyMessage);
+            return;
+        }
         int counter = 1;
         for (E e : list) {
             System.out.println(counter++ + ". " + e);
