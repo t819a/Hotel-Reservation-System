@@ -10,8 +10,10 @@ public class HotelReservation {
         boolean exitApp = false;
         HotelData data = new HotelData();
 
-        // TEMPORARY admin for testing. Remove when the database owner adds the default admin.
-        data.addUser(new Administrator("admin", "admin123"));
+        if (!HotelDatabase.load(data)) {
+            scanner.close();
+            return;
+        }
 
         System.out.println("====================================================");
         System.out.println("       Welcome to the Hotel Reservation System      ");
@@ -50,6 +52,7 @@ public class HotelReservation {
                             System.out.println("Invalid credentials.");
                         } else {
                             u.showMenu(data, scanner);
+                            HotelDatabase.save(data); // after logout
                         }
                         break;
 
@@ -66,6 +69,7 @@ public class HotelReservation {
                             System.out.println("Username already exists.");
                         } else {
                             data.addUser(new Guest(newUser, newPass));
+                            HotelDatabase.save(data); // after guest registration
                             System.out.println("Registered successfully. You can now log in as Guest.");
                         }
                         break;
