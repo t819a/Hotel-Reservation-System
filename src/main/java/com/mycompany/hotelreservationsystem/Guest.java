@@ -1,4 +1,5 @@
-package hotelreservation;
+
+package com.mycompany.hotelreservationsystem;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;

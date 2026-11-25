@@ -1,4 +1,5 @@
-package hotelreservation;
+
+package com.mycompany.hotelreservationsystem;
 
 import java.util.*;
 import java.util.function.Predicate;

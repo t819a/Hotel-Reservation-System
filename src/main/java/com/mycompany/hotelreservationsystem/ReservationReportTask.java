@@ -1,4 +1,5 @@
-package hotelreservation;
+
+package com.mycompany.hotelreservationsystem;
 
 import java.io.IOException;
 import java.nio.file.Path;

@@ -1,5 +1,7 @@
-package hotelreservation;
 
+package hotelreservationsystem;
+
+import com.mycompany.hotelreservationsystem.*;
 import java.time.LocalDate;
 import java.util.Arrays;
 import org.junit.jupiter.api.BeforeEach;

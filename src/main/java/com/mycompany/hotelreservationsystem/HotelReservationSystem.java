@@ -1,8 +1,9 @@
-package hotelreservation;
 
-import java.util.*;
+package com.mycompany.hotelreservationsystem;
 
-public class HotelReservation {
+import java.util.Scanner;
+
+public class HotelReservationSystem {
 
     public static void main(String[] args) {
 
@@ -90,4 +91,5 @@ public class HotelReservation {
         }
         scanner.close();
     }
+    
 }

@@ -1,2 +1,5 @@
+/target/
 /nbproject/private/
-/build/
+/nbactions.xml
+nb-configuration.xml
+/reports/

@@ -1,5 +1,5 @@
 
-package hotelreservation;
+package com.mycompany.hotelreservationsystem;
 
 public class Room {
     

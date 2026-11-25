@@ -1,4 +1,5 @@
-package hotelreservation;
+
+package com.mycompany.hotelreservationsystem;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
