@@ -2,11 +2,7 @@ package com.mycompany.hotelreservationsystem;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Scanner;
 
 public class Administrator extends User implements Reportable {
@@ -135,23 +131,17 @@ public class Administrator extends User implements Reportable {
                         break;
                     case 3:
                         try {
-                            // Create the report text from the current data before starting the worker.
-                            // A String is immutable, so the background thread can safely use it.
+                            // The report text is built here (a snapshot of the data),
+                            // then a separate thread writes it to a CSV file.
                             String report = generateReservationReport(data);
-
-                            System.out.println("\n--- Reservation Report Preview ---");
-                            System.out.println(report);
-
-                            // File export runs on a separate thread, so the administrator can
-                            // continue using the application while the report is being saved.
-                            Thread reportThread = new Thread(
-                                    new ReservationReportTask(report),
-                                    "ReservationReportThread"
-                            );
-                            reportThread.start();
-                            System.out.println("Report export started in the background.");
+                            String fileName = "reservation_report_"
+                                    + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
+                                    + ".csv";
+                            Thread worker = new Thread(new ReportExporter(fileName, report));
+                            worker.start();
+                            System.out.println("Report generation started in the background. You can keep using the menu.");
                         } catch (Exception e) {
-                            System.out.println("Error! Could not generate the report: " + e.getMessage());
+                            System.out.println("Error! Could not start the report: " + e.getMessage());
                         }
                         break;
                     case 4:
@@ -323,53 +313,19 @@ public class Administrator extends User implements Reportable {
 
     @Override
     public String generateReservationReport(HotelData data) {
-        List<Reservation> reservations = new ArrayList<>(data.getReservations());
-        DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
         StringBuilder report = new StringBuilder();
-        report.append("============================================================\n");
-        report.append("                 HOTEL RESERVATION REPORT\n");
-        report.append("============================================================\n");
-        report.append("Generated at: ")
-                .append(LocalDateTime.now().format(dateTimeFormat))
-                .append("\n");
-        report.append("Total reservations: ").append(reservations.size()).append("\n");
-        report.append("------------------------------------------------------------\n\n");
-
-        Map<Reservation.Status, Integer> statusCounts =
-                new EnumMap<>(Reservation.Status.class);
-        for (Reservation.Status status : Reservation.Status.values()) {
-            statusCounts.put(status, 0);
+        report.append("ReservationNumber,Room,Guest,CheckIn,CheckOut,Nights,Status,TotalCost\n");
+        for (Reservation r : data.getReservations()) {
+            report.append(String.format(Locale.US, "%d,%d,\"%s\",%s,%s,%d,%s,%.2f\n",
+                    r.getReservationNumber(),
+                    r.getRoom().getRoomNumber(),
+                    r.getGuest().getUsername(),
+                    r.getCheckIn(),
+                    r.getCheckOut(),
+                    r.getNights(),
+                    r.getStatus(),
+                    r.getTotalCost()));
         }
-
-        if (reservations.isEmpty()) {
-            report.append("No reservations found.\n");
-        } else {
-            for (Reservation reservation : reservations) {
-                Reservation.Status status = reservation.getStatus();
-                statusCounts.put(status, statusCounts.get(status) + 1);
-
-                report.append("Reservation #")
-                        .append(reservation.getReservationNumber()).append("\n");
-                report.append("  Guest: ").append(reservation.getGuest().getUsername()).append("\n");
-                report.append("  Room: ").append(reservation.getRoom().getRoomNumber()).append("\n");
-                report.append("  Check-in: ").append(reservation.getCheckIn()).append("\n");
-                report.append("  Check-out: ").append(reservation.getCheckOut()).append("\n");
-                report.append("  Nights: ").append(reservation.getNights()).append("\n");
-                report.append("  Status: ").append(status).append("\n");
-                report.append(String.format(Locale.US, "  Total cost: %.2f%n",
-                        reservation.getTotalCost()));
-                report.append("------------------------------------------------------------\n");
-            }
-        }
-
-        report.append("\nRESERVATION STATUS SUMMARY\n");
-        for (Reservation.Status status : Reservation.Status.values()) {
-            report.append(String.format(Locale.US, "%-12s : %d%n", status, statusCounts.get(status)));
-        }
-        report.append("============================================================\n");
-        report.append("End of report.\n");
-
         return report.toString();
     }
 
