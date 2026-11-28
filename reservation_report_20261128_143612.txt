@@ -1,0 +1,61 @@
+============================================================
+                 HOTEL RESERVATION REPORT
+============================================================
+Generated at: 2026-11-28 14:36:12
+Total reservations: 5
+------------------------------------------------------------
+
+Reservation #1
+  Guest: sara
+  Room: 101
+  Check-in: 2026-11-25
+  Check-out: 2026-11-28
+  Nights: 3
+  Status: REQUESTED
+  Total cost: 750.00
+------------------------------------------------------------
+Reservation #2
+  Guest: noura
+  Room: 102
+  Check-in: 2026-11-20
+  Check-out: 2026-11-23
+  Nights: 3
+  Status: CONFIRMED
+  Total cost: 750.00
+------------------------------------------------------------
+Reservation #3
+  Guest: lama
+  Room: 103
+  Check-in: 2026-11-14
+  Check-out: 2026-11-18
+  Nights: 4
+  Status: CHECKED_IN
+  Total cost: 1200.00
+------------------------------------------------------------
+Reservation #4
+  Guest: sara
+  Room: 201
+  Check-in: 2026-10-01
+  Check-out: 2026-10-04
+  Nights: 3
+  Status: COMPLETED
+  Total cost: 1200.00
+------------------------------------------------------------
+Reservation #5
+  Guest: noura
+  Room: 202
+  Check-in: 2026-10-10
+  Check-out: 2026-10-12
+  Nights: 2
+  Status: CANCELLED
+  Total cost: 800.00
+------------------------------------------------------------
+
+RESERVATION STATUS SUMMARY
+REQUESTED    : 1
+CONFIRMED    : 1
+CHECKED_IN   : 1
+COMPLETED    : 1
+CANCELLED    : 1
+============================================================
+End of report.

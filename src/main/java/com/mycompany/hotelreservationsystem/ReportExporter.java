@@ -3,7 +3,7 @@ package com.mycompany.hotelreservationsystem;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-// A task (Runnable) that writes a report to a CSV file.
+// A task (Runnable) that writes a report to a text file.
 // It runs in its own thread, so the menu stays usable while the report is being exported.
 public class ReportExporter implements Runnable {
 
