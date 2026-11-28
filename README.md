@@ -30,5 +30,4 @@ New guests can register from the login menu.
 
 ## Reports
 
-Administrator menu > "Generate Reservation Report" shows the report and exports it to a text file in a `reports/` folder
-(created next to where the program is run) using a separate thread. A completion or error message is printed when it finishes.
+Administrator menu > "Generate Reservation Report" displays the report and exports it to a text file in the project's working directory using a separate thread. The file name includes the current date and time. A completion or error message is displayed when the export task finishes, while the administrator can continue using the menu.
